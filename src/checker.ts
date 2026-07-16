@@ -1,4 +1,6 @@
 import { diagnostic } from "./source.ts";
+import { checkMembers, type DeclarationEnv } from "./members.ts";
+import type { SyntaxCursor } from "./generated/wasm/mod.ts";
 import type { Token } from "./scanner.ts";
 import type { Diagnostic } from "./types.ts";
 
@@ -113,6 +115,8 @@ export function checkTypes(
   source: string,
   path: string,
   allTokens: readonly Token[],
+  cursor?: SyntaxCursor,
+  ambient?: DeclarationEnv,
 ): readonly Diagnostic[] {
   const tokens = allTokens.filter((token) =>
     token.kind !== "comment" && token.kind !== "eof"
@@ -188,6 +192,9 @@ export function checkTypes(
       tokens[closingIndex].end,
     ));
     index = closingIndex;
+  }
+  if (cursor !== undefined) {
+    diagnostics.push(...checkMembers(source, path, cursor, ambient));
   }
   return diagnostics;
 }

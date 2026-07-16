@@ -1,5 +1,6 @@
 import { embeddedParserPlan, embeddedParserWasm } from "./generated/assets.ts";
 import { createParser } from "./generated/wasm/mod.ts";
+import type { SyntaxCursor } from "./generated/wasm/mod.ts";
 import type { Token } from "./scanner.ts";
 import type { ErasureSpan } from "./erase.ts";
 
@@ -22,11 +23,21 @@ function longStringPlaceholder(text: string): string {
   return characters.join("");
 }
 
-export function validateWithBaba(
+/**
+ * Rewrite the parts of `source` the grammar cannot accept, preserving every
+ * offset so spans still index the original text.
+ *
+ * The grammar has no comment rule, and its STRING token does not cover long
+ * brackets, so both are replaced in place. Passing `erasures` additionally
+ * blanks type-only syntax, which is what validation wants: it checks the Lua
+ * that will actually be emitted. Passing none keeps the types, which is what
+ * the type checker wants.
+ */
+function normalizeForParser(
   source: string,
   tokens: readonly Token[],
   erasures: readonly ErasureSpan[],
-): boolean {
+): string {
   const characters = source.split("");
   for (const erasure of erasures) {
     const replacement = blankPreservingLines(
@@ -52,5 +63,25 @@ export function validateWithBaba(
       characters[token.start + index] = replacement[index];
     }
   }
-  return parser.validate(characters.join("")).ok;
+  return characters.join("");
+}
+
+export function validateWithBaba(
+  source: string,
+  tokens: readonly Token[],
+  erasures: readonly ErasureSpan[],
+): boolean {
+  return parser.validate(normalizeForParser(source, tokens, erasures)).ok;
+}
+
+/**
+ * Parse with type syntax intact and return the tree. Validation erases types
+ * before parsing, so the tree it builds cannot answer questions about them.
+ */
+export function parseWithBaba(
+  source: string,
+  tokens: readonly Token[],
+): SyntaxCursor | undefined {
+  const result = parser.parse(normalizeForParser(source, tokens, []));
+  return result.ok ? result.cursor : undefined;
 }
