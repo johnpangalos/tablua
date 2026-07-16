@@ -1,0 +1,127 @@
+grammar Tlua
+
+token IDENTIFIER = /[A-Za-z_][A-Za-z0-9_]*/ ;
+token NUMBER = /0[xX]([0-9a-fA-F]+(\.[0-9a-fA-F]*)?|\.[0-9a-fA-F]+)([pP][+-]?[0-9]+)?|([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?/ ;
+token STRING = /"(\\.|[^"\\\r\n])*"|'(\\.|[^'\\\r\n])*'/ ;
+token QUESTION = /\?/ ;
+token OPERATOR = /\.\.\.|::|==|~=|<=|>=|\/\/|<<|>>|\.\.|=>|[+\-*\/%^#&~|<>=:;,.(){}\[\]]/ ;
+skip WHITESPACE = /[ \t\f\v\r\n]+/ ;
+
+chunk = block ;
+block = statement* return_statement? ;
+
+statement = ";"
+  | assignment_or_call
+  | label
+  | "break"
+  | "goto" IDENTIFIER
+  | "do" block "end"
+  | "while" expression "do" block "end"
+  | "repeat" block "until" expression
+  | if_statement
+  | for_statement
+  | "function" function_name function_body
+  | "local" "function" IDENTIFIER function_body
+  | "local" local_name_list ("=" expression_list)?
+  | type_declaration
+  | import_type_declaration
+  | ambient_declaration
+  ;
+
+return_statement = "return" expression_list? ";"? ;
+label = "::" IDENTIFIER "::" ;
+assignment_or_call = suffixed_expression ("," suffixed_expression)* ("=" expression_list)? ;
+
+if_statement = "if" expression "then" block
+  ("elseif" expression "then" block)*
+  ("else" block)? "end" ;
+
+for_statement = "for" for_name "=" expression "," expression ("," expression)? "do" block "end"
+  | "for" for_name ("," for_name)* "in" expression_list "do" block "end" ;
+for_name = IDENTIFIER type_annotation? ;
+
+function_name = IDENTIFIER ("." IDENTIFIER)* (":" IDENTIFIER)? ;
+function_body = generic_parameters? "(" parameter_list? ")" return_annotation? block "end" ;
+parameter_list = parameter ("," parameter)* ("," vararg_parameter)? | vararg_parameter ;
+parameter = IDENTIFIER QUESTION? type_annotation? ;
+vararg_parameter = "..." type_annotation? ;
+return_annotation = ":" (IDENTIFIER "is")? type_expression ;
+
+local_name_list = local_name ("," local_name)* ;
+local_name = IDENTIFIER attribute? type_annotation? ;
+attribute = "<" IDENTIFIER ">" ;
+
+expression_list = expression ("," expression)* ;
+expression = or_expression ("as" type_expression)? ;
+or_expression = and_expression ("or" and_expression)* ;
+and_expression = comparison_expression ("and" comparison_expression)* ;
+comparison_expression = bit_or_expression (("<" | ">" | "<=" | ">=" | "~=" | "==") bit_or_expression)* ;
+bit_or_expression = bit_xor_expression ("|" bit_xor_expression)* ;
+bit_xor_expression = bit_and_expression ("~" bit_and_expression)* ;
+bit_and_expression = shift_expression ("&" shift_expression)* ;
+shift_expression = concat_expression (("<<" | ">>") concat_expression)* ;
+concat_expression = additive_expression (".." concat_expression)? ;
+additive_expression = multiplicative_expression (("+" | "-") multiplicative_expression)* ;
+multiplicative_expression = unary_expression (("*" | "/" | "//" | "%") unary_expression)* ;
+unary_expression = ("not" | "#" | "-" | "~") unary_expression | power_expression ;
+power_expression = atomic_expression ("^" unary_expression)? ;
+
+atomic_expression = "nil"
+  | "false"
+  | "true"
+  | NUMBER
+  | STRING
+  | "..."
+  | "function" function_body
+  | table_constructor
+  | suffixed_expression
+  ;
+
+suffixed_expression = (IDENTIFIER | "(" expression ")") suffix* ;
+suffix = "[" expression "]"
+  | "." IDENTIFIER
+  | arguments
+  | ":" IDENTIFIER arguments
+  | "::" type_arguments arguments
+  ;
+arguments = "(" expression_list? ")" | table_constructor | STRING ;
+
+table_constructor = "{" field_list? "}" ;
+field_list = field (("," | ";") field)* ("," | ";")? ;
+field = "[" expression "]" "=" expression | IDENTIFIER "=" expression | expression ;
+
+type_declaration = "type" IDENTIFIER generic_parameters? "=" type_expression
+  | "export" "type" IDENTIFIER generic_parameters? "=" type_expression ;
+import_type_declaration = "import" "type" "{" import_type_list? "}" "from" STRING ;
+import_type_list = import_type ("," import_type)* ","? ;
+import_type = IDENTIFIER ("as" IDENTIFIER)? ;
+ambient_declaration = "declare" "const" IDENTIFIER type_annotation
+  | "declare" "function" IDENTIFIER generic_parameters? "(" parameter_list? ")" return_annotation? ;
+
+generic_parameters = "<" generic_parameter ("," generic_parameter)* ">" ;
+generic_parameter = IDENTIFIER ("extends" type_expression)? ;
+type_arguments = "<" type_expression ("," type_expression)* ">" ;
+type_annotation = ":" type_expression ;
+
+type_expression = union_type ;
+union_type = intersection_type ("|" intersection_type)* ;
+intersection_type = optional_type ("&" optional_type)* ;
+optional_type = postfix_type QUESTION? ;
+postfix_type = primary_type ("[" "]")* ;
+primary_type = IDENTIFIER type_arguments?
+  | "nil"
+  | "true"
+  | "false"
+  | NUMBER
+  | STRING
+  | tuple_or_function_type
+  | object_type
+  ;
+tuple_or_function_type = "(" function_type_parameters? ")" ("=>" type_expression)?
+  | "[" type_list? "]" ;
+function_type_parameters = function_type_parameter ("," function_type_parameter)* ;
+function_type_parameter = (IDENTIFIER QUESTION? ":")? type_expression | "..." type_annotation? ;
+type_list = type_expression ("," type_expression)* ;
+object_type = "{" object_member* "}" ;
+object_member = IDENTIFIER QUESTION? ":" type_expression ("," | ";")?
+  | "[" IDENTIFIER ":" type_expression "]" ":" type_expression ("," | ";")? ;

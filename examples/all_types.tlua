@@ -1,0 +1,138 @@
+-- Primitive and special types
+--- Enables the example's optional behavior.
+local enabled: boolean = true
+local count: number = 42
+local greeting: string = "hello"
+local nothing: nil = nil
+local dynamicValue: any = greeting
+local untrustedValue: unknown = dynamicValue
+
+-- Literal, union, intersection, and optional types
+type Direction = "north" | "south" | "east" | "west"
+type Identifier = string | number
+type Named = { name: string }
+type Timestamped = { timestamp: number }
+type NamedEvent = Named & Timestamped
+type OptionalName = string?
+
+local direction: Direction = "north"
+local identifier: Identifier = "record-42"
+local event: NamedEvent = { name = "created", timestamp = 42 }
+local optionalName: OptionalName = "Lua"
+
+-- Arrays, tuples, and multiple-return packs
+type Names = string[]
+type Coordinate = [number, number]
+type LookupResult = (string, number)
+
+local names: Names = { "Ada", "Grace", "Edsger" }
+local origin: Coordinate = { 0, 0 }
+
+-- Structural objects, optional fields, and string index signatures
+type User = {
+  name: string;
+  age?: number;
+  [key: string]: unknown;
+}
+
+local user: User = {
+  name = "Ada",
+  age = 36,
+}
+
+-- Function types and generic aliases with constraints
+type Mapper<Input, Output> = (value: Input) => Output
+type Box<Value extends unknown> = { value: Value }
+type Result<Value> = { ok: true; value: Value } | { ok: false; error: string }
+
+local stringLength: Mapper<string, number> = function(value)
+  return #value
+end
+
+local boxedName: Box<string> = { value = user.name }
+local successfulResult: Result<number> = { ok = true, value = 42 }
+
+-- Generic functions, inferred calls, and explicit generic calls
+--- Returns the supplied value without changing its type.
+function identity<Value extends unknown>(value: Value): Value
+  return value
+end
+
+local inferredNumber: number = identity(42)
+local explicitString: string = identity::<string>("typed Lua")
+
+-- Required, optional, and typed variadic parameters
+function describe(name: string, title?: string, ...: string): string
+  return (title or "") .. name
+end
+
+local description: string = describe("Ada")
+
+-- Multiple-return annotations and typed local assignment expansion
+function lookup(index: number): (string, number)
+  return names[index], index
+end
+
+local foundName: string, foundIndex: number = lookup(1)
+
+-- A no-value return annotation
+function announce(message: string): void
+  print(message)
+end
+
+announce(foundName)
+
+-- Typed numeric and generic-for variables
+local total: number = 0
+for index: number = 1, #names do
+  total = total + index
+end
+
+for index: number, name: string in ipairs(names) do
+  total = total + index + #name
+end
+
+-- Assertions, including the explicit unknown escape hatch
+local assertedName: string = untrustedValue as string
+local assertedUser: User = dynamicValue as unknown as User
+
+-- Return predicates used for user-declared narrowing
+--- Reports whether a dynamic value has the required User shape.
+function isUser(value: unknown): value is User
+  return type(value) == "table" and type(value.name) == "string"
+end
+
+if isUser(untrustedValue) then
+  local narrowedName: string = untrustedValue.name
+  print(narrowedName)
+end
+
+-- Exported aliases and declarations are type-only and emit no Lua.
+export type PublicUser = User
+declare const externalVersion: string
+declare function externalLog(message: string): void
+
+-- `never` describes a function that cannot return normally.
+type Failure = (message: string) => never
+
+-- These keep the example values visibly used.
+print(
+  enabled,
+  count,
+  nothing,
+  direction,
+  identifier,
+  event.name,
+  optionalName,
+  origin[1],
+  stringLength(greeting),
+  boxedName.value,
+  successfulResult.ok,
+  inferredNumber,
+  explicitString,
+  description,
+  foundIndex,
+  total,
+  assertedName,
+  assertedUser
+)

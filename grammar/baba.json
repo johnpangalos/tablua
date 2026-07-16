@@ -1,0 +1,15 @@
+{
+  "parser": {
+    "resolutions": [
+      { "conflict": "c_b7157482d10ef553", "prefer": "shift" },
+      { "conflict": "c_54bc6511e967489a", "prefer": "shift" },
+      { "conflict": "c_57b35ea35c647c84", "prefer": "shift" },
+      { "conflict": "c_d4354640aef824e1", "prefer": "shift" },
+      { "conflict": "c_b8ba036ccde6191d", "prefer": "shift" },
+      { "conflict": "c_9b758c23c3b5b3b6", "prefer": "reduce" },
+      { "conflict": "c_7c8663f059261ca6", "prefer": "reduce" },
+      { "conflict": "c_3f00438f77b24868", "prefer": "shift" }
+    ],
+    "conflicts": []
+  }
+}
