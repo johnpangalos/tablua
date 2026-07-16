@@ -74,6 +74,7 @@
 (type_declaration "export" @keyword)
 (type_declaration "type" @keyword)
 (unary_expression "not" @keyword)
+(string_literal) @string
 (label) @label
 (field_list) @variable.other.member
 (field) @variable.other.member

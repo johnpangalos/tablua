@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "files": {
     "queries/generated-highlights.scm": {
-      "hash": "56ba7aee3557729fd82be835933323680f018ac326d4e6198b6827134cb41c17",
+      "hash": "0a97a51b7810b83e3ed20fb995690e7d45f9f9cc34099fbdc5a77fc194745221",
       "ownership": "generated",
       "encoding": "utf-8",
       "kind": "query"
@@ -33,7 +33,7 @@
       "kind": "source"
     },
     "wasm/parser.plan": {
-      "hash": "ffddb6a2dcc5449887df54833fd7c6484e570e694e8804e14e32074471e49efb",
+      "hash": "674d6b5fd8b4269f2d0fec3d030bf3c997e5e9bd7c2830a865884c74d8dcc05b",
       "ownership": "generated",
       "encoding": "binary",
       "kind": "binary"
@@ -45,7 +45,7 @@
       "kind": "binary"
     },
     "wasm/syntax.ts": {
-      "hash": "ad300b5320d5a9dcd3b1771cc18d8361a33eecb11046854cf5f621e96aaa7ee0",
+      "hash": "9eb435399dfd99d1dd08bfeab5daf6b49aea3d33e43936fc9e20970db9391a7e",
       "ownership": "generated",
       "encoding": "utf-8",
       "kind": "source"

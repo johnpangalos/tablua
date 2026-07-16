@@ -1,0 +1,18 @@
+-- A line comment before runtime syntax.
+local short: string = "short"
+
+--[====[
+An arbitrary-level long comment containing ]==] and Lua keywords:
+function end export print
+]====]
+
+local long: string = [====[
+An arbitrary-level long string containing ]==] and typed-looking text:
+local value: number
+]====]
+
+function identity<Value extends unknown>(value: Value): Value
+  return value
+end
+
+print(short, long, identity::<number>(42))

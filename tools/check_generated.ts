@@ -19,44 +19,90 @@ function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
     left.every((byte, index) => byte === right[index]);
 }
 
+async function runDeno(arguments_: readonly string[]): Promise<void> {
+  const execution = await new Deno.Command(Deno.execPath(), {
+    args: arguments_,
+    stdout: "inherit",
+    stderr: "inherit",
+  }).output();
+  if (!execution.success) Deno.exit(execution.code);
+}
+
 const temporaryRoot = await Deno.makeTempDir();
 const generatedDirectory = `${temporaryRoot}/generated`;
+const editorQueryDirectory = `${temporaryRoot}/editor-queries`;
 try {
-  const generation = await new Deno.Command(Deno.execPath(), {
-    args: [
-      "run",
-      "--minimum-dependency-age=0",
-      "--allow-read",
-      "--allow-write",
-      "jsr:@mewhhaha/baba@5.1.0/cli",
-      "grammar/tablua.baba",
-      "--metadata",
-      "grammar/baba.json",
-      "--name",
-      "tablua",
-      "--root",
-      "chunk",
-      "--out",
-      generatedDirectory,
-    ],
-    stdout: "inherit",
-    stderr: "inherit",
-  }).output();
-  if (!generation.success) Deno.exit(generation.code);
-
-  const embedding = await new Deno.Command(Deno.execPath(), {
-    args: [
-      "run",
-      "--allow-read",
-      "--allow-write",
-      "--allow-run",
-      "tools/embed_assets.ts",
-      generatedDirectory,
-    ],
-    stdout: "inherit",
-    stderr: "inherit",
-  }).output();
-  if (!embedding.success) Deno.exit(embedding.code);
+  await runDeno([
+    "run",
+    "--minimum-dependency-age=0",
+    "--allow-read",
+    "--allow-write",
+    "jsr:@mewhhaha/baba@5.1.0/cli",
+    "grammar/tablua.baba",
+    "--metadata",
+    "grammar/baba.json",
+    "--name",
+    "tablua",
+    "--root",
+    "chunk",
+    "--target",
+    "wasm",
+    "--out",
+    generatedDirectory,
+  ]);
+  const treeSitterSource = `${generatedDirectory}/tablua.tree-sitter.baba`;
+  await runDeno([
+    "run",
+    "--allow-read",
+    "--allow-write",
+    "tools/derive_tree_sitter_grammar.ts",
+    treeSitterSource,
+  ]);
+  const babaTreeSitterDirectory = `${generatedDirectory}/tree-sitter-baba`;
+  await runDeno([
+    "run",
+    "--minimum-dependency-age=0",
+    "--allow-read",
+    "--allow-write",
+    "jsr:@mewhhaha/baba@5.1.0/cli",
+    treeSitterSource,
+    "--metadata",
+    "grammar/tree_sitter.json",
+    "--name",
+    "tablua",
+    "--root",
+    "chunk",
+    "--target",
+    "tree-sitter",
+    "--out",
+    babaTreeSitterDirectory,
+  ]);
+  const treeSitterDirectory = `${generatedDirectory}/tree-sitter`;
+  await runDeno([
+    "run",
+    "--allow-read",
+    "--allow-write",
+    "tools/prepare_tree_sitter.ts",
+    babaTreeSitterDirectory,
+    treeSitterDirectory,
+    editorQueryDirectory,
+  ]);
+  await runDeno([
+    "run",
+    "--allow-read",
+    "--allow-write",
+    "--allow-run",
+    "tools/generate_tree_sitter_parser.ts",
+    treeSitterDirectory,
+  ]);
+  await runDeno([
+    "run",
+    "--allow-read",
+    "--allow-write",
+    "--allow-run",
+    "tools/embed_assets.ts",
+    generatedDirectory,
+  ]);
 
   const expectedFiles = await filesBelow("src/generated");
   const actualFiles = await filesBelow(generatedDirectory);
@@ -71,6 +117,19 @@ try {
     if (!equalBytes(expected, actual)) {
       throw new Error(
         `generated parser file ${relativePath} is stale; run \`deno task generate\``,
+      );
+    }
+  }
+  for (const queryName of ["highlights", "rainbows"]) {
+    const expected = await Deno.readFile(
+      `editors/helix/queries/tlua/${queryName}.scm`,
+    );
+    const actual = await Deno.readFile(
+      `${editorQueryDirectory}/${queryName}.scm`,
+    );
+    if (!equalBytes(expected, actual)) {
+      throw new Error(
+        `Helix ${queryName} query is stale; run \`deno task generate\``,
       );
     }
   }

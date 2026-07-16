@@ -233,6 +233,7 @@ export type Token =
   | EofToken;
 
 export type RuleName =
+  | "string_literal"
   | "chunk"
   | "block"
   | "statement"
@@ -323,6 +324,9 @@ export interface RuleCursorBase<N extends RuleName = RuleName> {
   children(): readonly SyntaxCursor[];
   field(name: string): CursorFieldValue | undefined;
   fieldArray(name: string): readonly CursorFieldValue[];
+}
+
+export interface StringLiteralCursor extends RuleCursorBase<"string_literal"> {
 }
 
 export interface ChunkCursor extends RuleCursorBase<"chunk"> {
@@ -509,6 +513,7 @@ export interface ObjectMemberCursor extends RuleCursorBase<"object_member"> {
 }
 
 export type AnyRuleCursor =
+  | StringLiteralCursor
   | ChunkCursor
   | BlockCursor
   | StatementCursor

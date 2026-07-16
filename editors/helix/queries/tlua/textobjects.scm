@@ -1,1 +1,1 @@
-; inherits: luau
+; No text-object queries yet.

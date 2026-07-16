@@ -1,14 +1,14 @@
 {
   "parser": {
     "resolutions": [
-      { "conflict": "c_b7157482d10ef553", "prefer": "shift" },
-      { "conflict": "c_54bc6511e967489a", "prefer": "shift" },
-      { "conflict": "c_57b35ea35c647c84", "prefer": "shift" },
-      { "conflict": "c_d4354640aef824e1", "prefer": "shift" },
-      { "conflict": "c_b8ba036ccde6191d", "prefer": "shift" },
-      { "conflict": "c_9b758c23c3b5b3b6", "prefer": "reduce" },
-      { "conflict": "c_7c8663f059261ca6", "prefer": "reduce" },
-      { "conflict": "c_3f00438f77b24868", "prefer": "shift" }
+      { "conflict": "c_6b1659ff3edca237", "prefer": "shift" },
+      { "conflict": "c_be41ae3cad61901c", "prefer": "shift" },
+      { "conflict": "c_d75949503d1f8a17", "prefer": "shift" },
+      { "conflict": "c_1bf5d4b02f1e6939", "prefer": "shift" },
+      { "conflict": "c_d8283008a8c14241", "prefer": "shift" },
+      { "conflict": "c_e00bcfb66f15e9b8", "prefer": "shift" },
+      { "conflict": "c_7ffdc290a415bdb6", "prefer": "reduce" },
+      { "conflict": "c_09de2149f95e11ba", "prefer": "reduce" }
     ],
     "conflicts": []
   }

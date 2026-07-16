@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "externals": ["LONG_STRING", "COMMENT"],
+  "extras": [{ "kind": "rule", "name": "COMMENT" }],
+  "conflicts": [
+    ["suffixed_expression"],
+    ["primary_type", "function_type_parameter"],
+    ["union_type"],
+    ["intersection_type"],
+    ["postfix_type"],
+    ["optional_type"]
+  ],
+  "queries": {
+    "highlights": {
+      "patterns": [
+        "(COMMENT) @comment",
+        "(LONG_STRING) @string"
+      ]
+    }
+  },
+  "parser": {
+    "resolutions": [
+      { "conflict": "c_6b1659ff3edca237", "prefer": "shift" },
+      { "conflict": "c_be41ae3cad61901c", "prefer": "shift" },
+      { "conflict": "c_d75949503d1f8a17", "prefer": "shift" },
+      { "conflict": "c_1bf5d4b02f1e6939", "prefer": "shift" },
+      { "conflict": "c_d8283008a8c14241", "prefer": "shift" },
+      { "conflict": "c_e00bcfb66f15e9b8", "prefer": "shift" },
+      { "conflict": "c_7ffdc290a415bdb6", "prefer": "reduce" },
+      { "conflict": "c_09de2149f95e11ba", "prefer": "reduce" }
+    ],
+    "conflicts": []
+  }
+}

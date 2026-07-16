@@ -7,17 +7,19 @@ token QUESTION = /\?/ ;
 token OPERATOR = /\.\.\.|::|==|~=|<=|>=|\/\/|<<|>>|\.\.|=>|[+\-*\/%^#&~|<>=:;,.(){}\[\]]/ ;
 skip WHITESPACE = /[ \t\f\v\r\n]+/ ;
 
-chunk = block ;
-block = statement* return_statement? ;
+string_literal = STRING ;
+
+chunk = block? ;
+block = statement+ return_statement? | return_statement ;
 
 statement = ";"
   | assignment_or_call
   | label
   | "break"
   | "goto" IDENTIFIER
-  | "do" block "end"
-  | "while" expression "do" block "end"
-  | "repeat" block "until" expression
+  | "do" block? "end"
+  | "while" expression "do" block? "end"
+  | "repeat" block? "until" expression
   | if_statement
   | for_statement
   | "function" function_name function_body
@@ -32,16 +34,16 @@ return_statement = "return" expression_list? ";"? ;
 label = "::" IDENTIFIER "::" ;
 assignment_or_call = suffixed_expression ("," suffixed_expression)* ("=" expression_list)? ;
 
-if_statement = "if" expression "then" block
-  ("elseif" expression "then" block)*
-  ("else" block)? "end" ;
+if_statement = "if" expression "then" block?
+  ("elseif" expression "then" block?)*
+  ("else" block?)? "end" ;
 
-for_statement = "for" for_name "=" expression "," expression ("," expression)? "do" block "end"
-  | "for" for_name ("," for_name)* "in" expression_list "do" block "end" ;
+for_statement = "for" for_name "=" expression "," expression ("," expression)? "do" block? "end"
+  | "for" for_name ("," for_name)* "in" expression_list "do" block? "end" ;
 for_name = IDENTIFIER type_annotation? ;
 
 function_name = IDENTIFIER ("." IDENTIFIER)* (":" IDENTIFIER)? ;
-function_body = generic_parameters? "(" parameter_list? ")" return_annotation? block "end" ;
+function_body = generic_parameters? "(" parameter_list? ")" return_annotation? block? "end" ;
 parameter_list = parameter ("," parameter)* ("," vararg_parameter)? | vararg_parameter ;
 parameter = IDENTIFIER QUESTION? type_annotation? ;
 vararg_parameter = "..." type_annotation? ;
@@ -70,7 +72,7 @@ atomic_expression = "nil"
   | "false"
   | "true"
   | NUMBER
-  | STRING
+  | string_literal
   | "..."
   | "function" function_body
   | table_constructor
@@ -84,7 +86,7 @@ suffix = "[" expression "]"
   | ":" IDENTIFIER arguments
   | "::" type_arguments arguments
   ;
-arguments = "(" expression_list? ")" | table_constructor | STRING ;
+arguments = "(" expression_list? ")" | table_constructor | string_literal ;
 
 table_constructor = "{" field_list? "}" ;
 field_list = field (("," | ";") field)* ("," | ";")? ;
@@ -92,7 +94,7 @@ field = "[" expression "]" "=" expression | IDENTIFIER "=" expression | expressi
 
 type_declaration = "type" IDENTIFIER generic_parameters? "=" type_expression
   | "export" "type" IDENTIFIER generic_parameters? "=" type_expression ;
-import_type_declaration = "import" "type" "{" import_type_list? "}" "from" STRING ;
+import_type_declaration = "import" "type" "{" import_type_list? "}" "from" string_literal ;
 import_type_list = import_type ("," import_type)* ","? ;
 import_type = IDENTIFIER ("as" IDENTIFIER)? ;
 ambient_declaration = "declare" "const" IDENTIFIER type_annotation
@@ -113,7 +115,7 @@ primary_type = IDENTIFIER type_arguments?
   | "true"
   | "false"
   | NUMBER
-  | STRING
+  | string_literal
   | tuple_or_function_type
   | object_type
   ;

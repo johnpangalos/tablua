@@ -141,10 +141,14 @@ injection-regex = "^tlua$"
 file-types = ["tlua"]
 roots = ["deno.json", ".git"]
 comment-token = "--"
-grammar = "luau"
+grammar = "tablua"
 language-servers = ["tablua"]
 rainbow-brackets = true
 indent = { tab-width = 2, unit = "  " }
+
+[[grammar]]
+name = "tablua"
+source = { path = "/path/to/tablua/src/generated/tree-sitter" }
 ```
 
 Then install the checked-in queries and verify the setup:
@@ -152,23 +156,26 @@ Then install the checked-in queries and verify the setup:
 ```sh
 mkdir -p ~/.config/helix/runtime/queries/tlua
 cp editors/helix/queries/tlua/*.scm ~/.config/helix/runtime/queries/tlua/
+hx --grammar build
 hx --health tlua
 ```
 
-Helix uses its Luau tree-sitter grammar for baseline parsing and the tablua LSP
-for typed semantic tokens. The additional query keeps Lua and tablua keywords
-highlighted when Luau's error recovery encounters type syntax. Baba remains the
-authoritative parser used by checking and transpilation; Baba's Wasm cursor
-parser does not expose the tree-sitter ABI Helix expects.
+The grammar and highlight queries are generated from `grammar/tablua.baba` by
+Baba's Tree-sitter target. A small external scanner handles line comments and
+arbitrary-level Lua long strings and comments, which cannot be expressed by a
+regular token. The tablua LSP layers type-aware semantic tokens, diagnostics,
+and hover information over that syntax tree.
 
 ## Development
 
-Regenerate the committed parser and embedded assets after changing
-`grammar/tablua.baba` or `grammar/baba.json`:
+Regeneration requires Deno and exactly `tree-sitter 0.26.3`. Baba remains pinned
+to 5.1.0. Regenerate the committed Wasm parser, Tree-sitter parser, editor
+queries, and embedded assets after changing the grammar or its metadata:
 
 ```sh
 deno task generate
 deno task generate:check
+deno task tree-sitter:check
 ```
 
 Run the complete local verification suite with:
@@ -179,4 +186,5 @@ deno lint
 deno task check
 deno task test
 deno task generate:check
+deno task tree-sitter:check
 ```

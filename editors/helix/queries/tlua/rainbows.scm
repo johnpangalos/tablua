@@ -1,1 +1,8 @@
-; inherits: luau
+[
+  "("
+  ")"
+  "["
+  "]"
+  "{"
+  "}"
+] @rainbow.bracket

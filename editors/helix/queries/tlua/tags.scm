@@ -1,1 +1,1 @@
-; inherits: luau
+; No tag queries yet.

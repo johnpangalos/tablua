@@ -9,15 +9,24 @@
   "tasks": {
     "check": "deno check src/mod.ts src/cli.ts src/lsp.ts src/semantic_tokens.ts",
     "test": "deno test --allow-read --allow-write --allow-run",
-    "generate": "deno run --minimum-dependency-age=0 --allow-read --allow-write jsr:@mewhhaha/baba@5.1.0/cli grammar/tablua.baba --metadata grammar/baba.json --name tablua --root chunk --out src/generated && deno run --allow-read --allow-write --allow-run tools/embed_assets.ts",
+    "generate": "deno run --minimum-dependency-age=0 --allow-read --allow-write jsr:@mewhhaha/baba@5.1.0/cli grammar/tablua.baba --metadata grammar/baba.json --name tablua --root chunk --target wasm --out src/generated && deno run --allow-read --allow-write tools/derive_tree_sitter_grammar.ts && deno run --minimum-dependency-age=0 --allow-read --allow-write jsr:@mewhhaha/baba@5.1.0/cli src/generated/tablua.tree-sitter.baba --metadata grammar/tree_sitter.json --name tablua --root chunk --target tree-sitter --out src/generated/tree-sitter-baba && deno run --allow-read --allow-write tools/prepare_tree_sitter.ts && deno run --allow-read --allow-write --allow-run tools/generate_tree_sitter_parser.ts && deno run --allow-read --allow-write --allow-run tools/embed_assets.ts",
+    "tree-sitter:check": "tree-sitter parse --grammar-path src/generated/tree-sitter --quiet examples/all_types.tlua grammar/fixtures/tree_sitter.tlua",
     "generate:check": "deno run --allow-read --allow-write --allow-run tools/check_generated.ts"
   },
   "lint": {
+    "exclude": [
+      "src/generated/tree-sitter/**",
+      "src/generated/tree-sitter-baba/**"
+    ],
     "rules": {
       "exclude": ["no-explicit-any"]
     }
   },
   "fmt": {
-    "exclude": ["src/generated/wasm"]
+    "exclude": [
+      "src/generated/wasm",
+      "src/generated/tree-sitter/**",
+      "src/generated/tree-sitter-baba/**"
+    ]
   }
 }

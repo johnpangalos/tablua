@@ -1,1 +1,1 @@
-; inherits: luau
+; No injection queries yet.

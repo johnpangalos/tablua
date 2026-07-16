@@ -1,1 +1,1 @@
-; inherits: luau
+; No fold queries yet.

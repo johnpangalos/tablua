@@ -1,0 +1,24 @@
+{
+  "generator": "@mewhhaha/baba",
+  "manifestVersion": 1,
+  "files": {
+    "grammar.js": {
+      "hash": "77491ac878478161baed7a62047d495ffb4a12b3c45faad64d258532758da3fb",
+      "ownership": "generated",
+      "encoding": "utf-8",
+      "kind": "source"
+    },
+    "queries/generated-highlights.scm": {
+      "hash": "c0eca4bad9a025d0c2e72e0bdd97d57e6bb690a92a0cf670b4162ee335ed34bd",
+      "ownership": "generated",
+      "encoding": "utf-8",
+      "kind": "query"
+    },
+    "queries/generated-rainbows.scm": {
+      "hash": "13448f31aeb1922d82dcc20e29f581d2b33c40767d7fd9273ec13472a022dea6",
+      "ownership": "generated",
+      "encoding": "utf-8",
+      "kind": "query"
+    }
+  }
+}

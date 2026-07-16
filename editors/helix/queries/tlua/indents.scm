@@ -1,1 +1,1 @@
-; inherits: luau
+; No indent queries yet.
