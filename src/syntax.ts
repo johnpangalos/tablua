@@ -127,7 +127,7 @@ export function parseSource(source: string, path: string): ParsedSource {
       source,
       path,
       "TLUA1005",
-      "source does not match the tlua lexical grammar",
+      "source does not match the tablua lexical grammar",
       0,
       source.length,
     ));

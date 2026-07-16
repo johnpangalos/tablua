@@ -1,5 +1,5 @@
 {
-  "name": "@mewhhaha/tlua",
+  "name": "@mewhhaha/tablua",
   "version": "0.1.0",
   "minimumDependencyAge": 0,
   "exports": "./src/mod.ts",
@@ -9,7 +9,7 @@
   "tasks": {
     "check": "deno check src/mod.ts src/cli.ts src/lsp.ts src/semantic_tokens.ts",
     "test": "deno test --allow-read --allow-write --allow-run",
-    "generate": "deno run --minimum-dependency-age=0 --allow-read --allow-write jsr:@mewhhaha/baba@5.1.0/cli grammar/tlua.baba --metadata grammar/baba.json --name tlua --root chunk --out src/generated && deno run --allow-read --allow-write --allow-run tools/embed_assets.ts",
+    "generate": "deno run --minimum-dependency-age=0 --allow-read --allow-write jsr:@mewhhaha/baba@5.1.0/cli grammar/tablua.baba --metadata grammar/baba.json --name tablua --root chunk --out src/generated && deno run --allow-read --allow-write --allow-run tools/embed_assets.ts",
     "generate:check": "deno run --allow-read --allow-write --allow-run tools/check_generated.ts"
   },
   "lint": {

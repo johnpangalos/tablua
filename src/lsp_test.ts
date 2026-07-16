@@ -72,9 +72,13 @@ Deno.test("LSP serves documented hover markdown", async () => {
   await writer.close();
   const output = await command.output();
   assert(output.success, new TextDecoder().decode(output.stderr));
-  const hoverResponse = messagesFrom(output.stdout).find((message) =>
-    message.id === 2
+  const messages = messagesFrom(output.stdout);
+  const initializeResponse = messages.find((message) => message.id === 1);
+  assert(
+    JSON.stringify(initializeResponse?.result).includes("tablua-lsp"),
+    "language server name is missing",
   );
+  const hoverResponse = messages.find((message) => message.id === 2);
   assert(hoverResponse !== undefined, "hover response is missing");
   const markdown = JSON.stringify(hoverResponse.result);
   assert(
@@ -83,9 +87,7 @@ Deno.test("LSP serves documented hover markdown", async () => {
   );
   assert(markdown.includes("```tlua\\nnumber"), "type block is missing");
   assert(markdown.includes("The answer."), "documentation is missing");
-  const semanticResponse = messagesFrom(output.stdout).find((message) =>
-    message.id === 4
-  );
+  const semanticResponse = messages.find((message) => message.id === 4);
   const semanticResult = semanticResponse?.result as
     | { data?: unknown }
     | undefined;

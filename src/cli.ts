@@ -11,8 +11,8 @@ interface ParsedArguments {
 }
 
 function usage(): string {
-  return "usage: tlua check <file-or-directory> [--stdlib lua54|none]\n" +
-    "       tlua transpile <file-or-directory> [--out-dir DIR]";
+  return "usage: tablua check <file-or-directory> [--stdlib lua54|none]\n" +
+    "       tablua transpile <file-or-directory> [--out-dir DIR]";
 }
 
 function parseArguments(arguments_: readonly string[]): ParsedArguments {
@@ -179,7 +179,7 @@ export async function runCli(arguments_: readonly string[]): Promise<number> {
       : await transpilePaths(parsed, inputStat.isDirectory, paths);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error(`tlua: ${message}`);
+    console.error(`tablua: ${message}`);
     return 1;
   }
 }

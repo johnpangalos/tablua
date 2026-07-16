@@ -58,7 +58,7 @@ function lspDiagnostic(diagnostic: Diagnostic) {
     },
     severity: 1,
     code: diagnostic.code,
-    source: "tlua",
+    source: "tablua",
     message: diagnostic.message,
   };
 }
@@ -110,7 +110,7 @@ async function handle(request: JsonRpcRequest): Promise<void> {
         },
         textDocumentSync: { openClose: true, change: 1 },
       },
-      serverInfo: { name: "tlua-lsp", version: "0.1.0" },
+      serverInfo: { name: "tablua-lsp", version: "0.1.0" },
     });
     return;
   }

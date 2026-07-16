@@ -85,3 +85,10 @@ Deno.test("single-file transpilation writes Lua to stdout", async () => {
     await Deno.remove(path);
   }
 });
+
+Deno.test("invalid invocation identifies the tablua command", async () => {
+  const execution = await runCli([]);
+  assert(!execution.success, "invalid invocation should fail");
+  const error = new TextDecoder().decode(execution.stderr);
+  assert(error.startsWith("tablua: usage: tablua "), "wrong command name");
+});

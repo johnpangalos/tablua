@@ -33,7 +33,7 @@
       "kind": "source"
     },
     "wasm/parser.plan": {
-      "hash": "a01b49837a640ad2b23b0b044aa375f2cc7f0ca31ff302fef0cd5ee0cd05fdf9",
+      "hash": "ffddb6a2dcc5449887df54833fd7c6484e570e694e8804e14e32074471e49efb",
       "ownership": "generated",
       "encoding": "binary",
       "kind": "binary"
