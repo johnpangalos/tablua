@@ -1,4 +1,9 @@
 import { checkTypes } from "./checker.ts";
+import {
+  collectDeclarations,
+  type DeclarationEnv,
+  mergeDeclarations,
+} from "./members.ts";
 import { collectErasures, eraseSpans } from "./erase.ts";
 import { diagnostic } from "./source.ts";
 import { parseSource } from "./syntax.ts";
@@ -38,14 +43,44 @@ export function transpile(
   return { ok: true, lua, diagnostics: [] };
 }
 
+function checkSource(
+  source: string,
+  path: string,
+  ambient?: DeclarationEnv,
+  // Accepted so callers can keep threading the option through; no check
+  // consumes a standard library yet.
+  _standardLibrary?: "lua54" | "none",
+): readonly Diagnostic[] {
+  const parsed = parseSource(source, path);
+  if (parsed.diagnostics.length > 0) return parsed.diagnostics;
+  return checkTypes(source, path, parsed.tokens, parsed.cursor, ambient);
+}
+
 export function typeCheck(
   source: string,
   options: TypeCheckOptions = {},
 ): TypeCheckResult {
-  const path = options.path ?? defaultPath;
-  const parsed = parseSource(source, path);
-  if (parsed.diagnostics.length > 0) return { diagnostics: parsed.diagnostics };
-  return { diagnostics: checkTypes(source, path, parsed.tokens) };
+  return {
+    diagnostics: checkSource(
+      source,
+      options.path ?? defaultPath,
+      undefined,
+      options.standardLibrary,
+    ),
+  };
+}
+
+/**
+ * Ambient declarations are project-wide: a `.d.tlua` stub only pays off if the
+ * files that use it can see it. Collect them before checking any file.
+ */
+function ambientDeclarations(files: readonly SourceFile[]): DeclarationEnv {
+  const envs: DeclarationEnv[] = [];
+  for (const file of files) {
+    const cursor = parseSource(file.source, file.path).cursor;
+    if (cursor !== undefined) envs.push(collectDeclarations(cursor));
+  }
+  return mergeDeclarations(envs);
 }
 
 function normalizedPath(path: string): string {
@@ -74,6 +109,7 @@ export function typeCheckFiles(
 ): TypeCheckResult {
   const diagnostics: Diagnostic[] = [];
   const byPath = new Map<string, SourceFile>();
+  const ambient = ambientDeclarations(files);
   const runtimeDependencies = new Map<
     string,
     { readonly target: string; readonly start: number; readonly end: number }[]
@@ -95,10 +131,7 @@ export function typeCheckFiles(
     }
     byPath.set(path, file);
     diagnostics.push(
-      ...typeCheck(file.source, {
-        path: file.path,
-        standardLibrary: options.standardLibrary,
-      }).diagnostics,
+      ...checkSource(file.source, file.path, ambient, options.standardLibrary),
     );
   }
 

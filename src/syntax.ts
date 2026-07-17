@@ -1,12 +1,15 @@
 import { diagnostic } from "./source.ts";
 import { scan, type Token } from "./scanner.ts";
 import type { Diagnostic } from "./types.ts";
-import { validateWithBaba } from "./baba_parser.ts";
+import { parseWithBaba, validateWithBaba } from "./baba_parser.ts";
+import type { SyntaxCursor } from "./generated/wasm/mod.ts";
 import { collectErasures } from "./erase.ts";
 
 export interface ParsedSource {
   readonly tokens: readonly Token[];
   readonly diagnostics: readonly Diagnostic[];
+  /** Parse tree with type syntax intact; absent when `diagnostics` is not empty. */
+  readonly cursor?: SyntaxCursor;
 }
 
 const closingDelimiter = new Map([
@@ -133,5 +136,10 @@ export function parseSource(source: string, path: string): ParsedSource {
     ));
   }
 
-  return { tokens: scanned.tokens, diagnostics };
+  if (diagnostics.length > 0) return { tokens: scanned.tokens, diagnostics };
+  return {
+    tokens: scanned.tokens,
+    diagnostics,
+    cursor: parseWithBaba(source, scanned.tokens),
+  };
 }
