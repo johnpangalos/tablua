@@ -3,13 +3,13 @@
   "manifestVersion": 1,
   "files": {
     "grammar.js": {
-      "hash": "77491ac878478161baed7a62047d495ffb4a12b3c45faad64d258532758da3fb",
+      "hash": "de88b1baf2eef6dceadd499e113d416bb769bda37d3de24ebc4d9db69ecdf78c",
       "ownership": "generated",
       "encoding": "utf-8",
       "kind": "source"
     },
     "queries/generated-highlights.scm": {
-      "hash": "c0eca4bad9a025d0c2e72e0bdd97d57e6bb690a92a0cf670b4162ee335ed34bd",
+      "hash": "78d241348bad170ca2739f8de9d4c5bf1e5310937c430a62abd37955c26b807c",
       "ownership": "generated",
       "encoding": "utf-8",
       "kind": "query"

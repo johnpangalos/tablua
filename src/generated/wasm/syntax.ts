@@ -163,15 +163,15 @@ export type LiteralKind =
   | "nil"
   | "false"
   | "true"
+  | "type"
+  | "import"
+  | "export"
+  | "declare"
   | "["
   | "]"
   | "{"
   | "}"
-  | "type"
-  | "export"
-  | "import"
   | "from"
-  | "declare"
   | "const"
   | "extends"
   | "=>";
@@ -268,6 +268,7 @@ export type RuleName =
   | "power_expression"
   | "atomic_expression"
   | "suffixed_expression"
+  | "contextual_keyword"
   | "suffix"
   | "arguments"
   | "table_constructor"
@@ -431,6 +432,9 @@ export interface AtomicExpressionCursor extends RuleCursorBase<"atomic_expressio
 export interface SuffixedExpressionCursor extends RuleCursorBase<"suffixed_expression"> {
 }
 
+export interface ContextualKeywordCursor extends RuleCursorBase<"contextual_keyword"> {
+}
+
 export interface SuffixCursor extends RuleCursorBase<"suffix"> {
 }
 
@@ -548,6 +552,7 @@ export type AnyRuleCursor =
   | PowerExpressionCursor
   | AtomicExpressionCursor
   | SuffixedExpressionCursor
+  | ContextualKeywordCursor
   | SuffixCursor
   | ArgumentsCursor
   | TableConstructorCursor

@@ -1449,6 +1449,10 @@
               "name": "IDENTIFIER"
             },
             {
+              "type": "SYMBOL",
+              "name": "contextual_keyword"
+            },
+            {
               "type": "SEQ",
               "members": [
                 {
@@ -1473,6 +1477,27 @@
             "type": "SYMBOL",
             "name": "suffix"
           }
+        }
+      ]
+    },
+    "contextual_keyword": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "type"
+        },
+        {
+          "type": "STRING",
+          "value": "import"
+        },
+        {
+          "type": "STRING",
+          "value": "export"
+        },
+        {
+          "type": "STRING",
+          "value": "declare"
         }
       ]
     },
@@ -1701,6 +1726,23 @@
             {
               "type": "SYMBOL",
               "name": "IDENTIFIER"
+            },
+            {
+              "type": "STRING",
+              "value": "="
+            },
+            {
+              "type": "SYMBOL",
+              "name": "expression"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "contextual_keyword"
             },
             {
               "type": "STRING",
@@ -2641,6 +2683,18 @@
     ],
     [
       "optional_type"
+    ],
+    [
+      "type_declaration",
+      "contextual_keyword"
+    ],
+    [
+      "import_type_declaration",
+      "contextual_keyword"
+    ],
+    [
+      "ambient_declaration",
+      "contextual_keyword"
     ]
   ],
   "precedences": [],

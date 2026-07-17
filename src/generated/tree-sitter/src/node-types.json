@@ -262,6 +262,11 @@
     }
   },
   {
+    "type": "contextual_keyword",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "expression",
     "named": true,
     "fields": {},
@@ -305,6 +310,10 @@
       "types": [
         {
           "type": "IDENTIFIER",
+          "named": true
+        },
+        {
+          "type": "contextual_keyword",
           "named": true
         },
         {
@@ -1015,6 +1024,10 @@
       "types": [
         {
           "type": "IDENTIFIER",
+          "named": true
+        },
+        {
+          "type": "contextual_keyword",
           "named": true
         },
         {

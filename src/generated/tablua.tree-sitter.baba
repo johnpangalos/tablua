@@ -79,7 +79,12 @@ atomic_expression = "nil"
   | suffixed_expression
   ;
 
-suffixed_expression = (IDENTIFIER | "(" expression ")") suffix* ;
+suffixed_expression = (IDENTIFIER | contextual_keyword | "(" expression ")") suffix* ;
+// None of these are reserved words in Lua, so a program may name a variable or
+// function after any of them. Admitting them as a suffixed_expression base lets
+// the parser fall back to a call or an assignment when what follows a leading
+// keyword is not type syntax: `type(v)`, `import "m"`, `export = t`.
+contextual_keyword = "type" | "import" | "export" | "declare" ;
 suffix = "[" expression "]"
   | "." IDENTIFIER
   | arguments
@@ -90,7 +95,8 @@ arguments = "(" expression_list? ")" | table_constructor | string_literal ;
 
 table_constructor = "{" field_list? "}" ;
 field_list = field (("," | ";") field)* ("," | ";")? ;
-field = "[" expression "]" "=" expression | IDENTIFIER "=" expression | expression ;
+field = "[" expression "]" "=" expression | IDENTIFIER "=" expression
+  | contextual_keyword "=" expression | expression ;
 
 type_declaration = "type" IDENTIFIER generic_parameters? "=" type_expression
   | "export" "type" IDENTIFIER generic_parameters? "=" type_expression ;

@@ -1,5 +1,10 @@
 (COMMENT) @comment
 (LONG_STRING) @string
+(type_declaration "type" @keyword)
+(type_declaration "export" @keyword)
+(import_type_declaration "import" @keyword)
+(import_type_declaration "type" @keyword)
+(ambient_declaration "declare" @keyword)
 "#" @operator
 "%" @operator
 "&" @operator
@@ -35,7 +40,6 @@
 "~" @operator
 "~=" @operator
 (ambient_declaration "const" @keyword)
-(ambient_declaration "declare" @keyword)
 (ambient_declaration "function" @keyword)
 (and_expression "and" @keyword)
 (atomic_expression "false" @keyword)
@@ -55,8 +59,6 @@
 (if_statement "if" @keyword)
 (if_statement "then" @keyword)
 (import_type_declaration "from" @keyword)
-(import_type_declaration "import" @keyword)
-(import_type_declaration "type" @keyword)
 (import_type "as" @keyword)
 (or_expression "or" @keyword)
 (primary_type "false" @keyword)
@@ -73,8 +75,6 @@
 (statement "repeat" @keyword)
 (statement "until" @keyword)
 (statement "while" @keyword)
-(type_declaration "export" @keyword)
-(type_declaration "type" @keyword)
 (unary_expression "not" @keyword)
 (string_literal) @string
 (label) @label

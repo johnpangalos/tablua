@@ -8,13 +8,21 @@
     ["union_type"],
     ["intersection_type"],
     ["postfix_type"],
-    ["optional_type"]
+    ["optional_type"],
+    ["type_declaration", "contextual_keyword"],
+    ["import_type_declaration", "contextual_keyword"],
+    ["ambient_declaration", "contextual_keyword"]
   ],
   "queries": {
     "highlights": {
       "patterns": [
         "(COMMENT) @comment",
-        "(LONG_STRING) @string"
+        "(LONG_STRING) @string",
+        "(type_declaration \"type\" @keyword)",
+        "(type_declaration \"export\" @keyword)",
+        "(import_type_declaration \"import\" @keyword)",
+        "(import_type_declaration \"type\" @keyword)",
+        "(ambient_declaration \"declare\" @keyword)"
       ]
     }
   },
